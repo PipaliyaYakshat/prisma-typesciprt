@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FCM Web Token Generator</title>
+</head>
+<body>
+  <h2>FCM Token Generator</h2>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-messaging.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCmmltkZv0n4l_O809s0_8Nx1BpKBldg3Y",
+    authDomain: "notification-93f29.firebaseapp.com",
+    projectId: "notification-93f29",
+    messagingSenderId: "934279104100",
+    appId: "1:934279104100:web:3e6a03794bf9538c188171",
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const messaging = firebase.messaging();
+
+  navigator.serviceWorker.register("firebase-messaging-sw.js")
+    .then((registration) => {
+      messaging.useServiceWorker(registration);
+
+      return Notification.requestPermission();
+    })
+    .then(() => {
+      return messaging.getToken({
+        vapidKey: "BJ-7dVvD79XoanTVhNYVDF51ZD0_tdkCBfeTbwmd8QxsHo_9nxtN-N3cEiDWwWNn17biErd8tazFFi3lLBTcEmo"
+      });
+    })
+    .then((token) => {
+      console.log("TOKEN:", token);
+      alert("FCM Token:\n" + token);
+    })
+    .catch((err) => {
+      console.error("Error:", err);
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.subscriptionPlanRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const auth_1 = require("../../middlewares/auth");
+const validateRequest_1 = __importDefault(require("../../middlewares/validateRequest"));
+const SubscriptionPlan_controller_1 = require("./SubscriptionPlan.controller");
+const SubscriptionPlan_validation_1 = require("./SubscriptionPlan.validation");
+const client_1 = require("@prisma/client");
+const router = express_1.default.Router();
+router.post('/', auth_1.authenticate, (0, auth_1.authorizeRoles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN), (0, validateRequest_1.default)(SubscriptionPlan_validation_1.SubscriptionPlanValidation.createSchema), SubscriptionPlan_controller_1.SubscriptionPlanController.createSubscriptionPlan);
+router.get('/', SubscriptionPlan_controller_1.SubscriptionPlanController.getSubscriptionPlanList);
+router.get('/me', auth_1.authenticate, SubscriptionPlan_controller_1.SubscriptionPlanController.getSubscriptionsBaseUser);
+router.get('/:id', SubscriptionPlan_controller_1.SubscriptionPlanController.getSubscriptionPlanById);
+router.post('/:id/buy', auth_1.authenticate, SubscriptionPlan_controller_1.SubscriptionPlanController.buySubscription);
+router.put('/:id', auth_1.authenticate, (0, auth_1.authorizeRoles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN), (0, validateRequest_1.default)(SubscriptionPlan_validation_1.SubscriptionPlanValidation.updateSchema), SubscriptionPlan_controller_1.SubscriptionPlanController.updateSubscriptionPlan);
+router.delete('/:id', auth_1.authenticate, (0, auth_1.authorizeRoles)(client_1.UserRole.ADMIN, client_1.UserRole.SUPER_ADMIN), SubscriptionPlan_controller_1.SubscriptionPlanController.deleteSubscriptionPlan);
+exports.subscriptionPlanRoutes = router;

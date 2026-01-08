@@ -1,0 +1,22 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.authRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const auth_1 = require("../../middlewares/auth");
+const validateRequest_1 = __importDefault(require("../../middlewares/validateRequest"));
+const Auth_controller_1 = require("./Auth.controller");
+const Auth_validation_1 = require("./Auth.validation");
+const router = express_1.default.Router();
+router.post("/login", (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.loginSchema), Auth_controller_1.AuthController.loginUser);
+router.post("/logout", auth_1.authenticate, Auth_controller_1.AuthController.logoutUser);
+router.get("/me", auth_1.authenticate, Auth_controller_1.AuthController.getMyProfile);
+router.get("/:id", auth_1.authenticate, Auth_controller_1.AuthController.getSingleUser);
+router.patch("/change-password", auth_1.authenticate, (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.changePasswordSchema), Auth_controller_1.AuthController.changePassword);
+router.post("/forgot-password", (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.forgotPasswordSchema), Auth_controller_1.AuthController.forgotPassword);
+router.post("/resend-otp", (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.resendOtpSchema), Auth_controller_1.AuthController.resendOtp);
+router.post("/verify-otp", (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.verifyOtpSchema), Auth_controller_1.AuthController.verifyOtp);
+router.post("/reset-password", (0, validateRequest_1.default)(Auth_validation_1.AuthValidation.resetPasswordSchema), Auth_controller_1.AuthController.resetPassword);
+exports.authRoutes = router;

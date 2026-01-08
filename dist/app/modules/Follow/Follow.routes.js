@@ -1,0 +1,24 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.followRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const auth_1 = require("../../middlewares/auth");
+const validateRequest_1 = __importDefault(require("../../middlewares/validateRequest"));
+const Follow_controller_1 = require("./Follow.controller");
+const Follow_validation_1 = require("./Follow.validation");
+const router = express_1.default.Router();
+router.post('/send-request', auth_1.authenticate, (0, validateRequest_1.default)(Follow_validation_1.FollowValidation.sendRequestSchema), Follow_controller_1.FollowController.sendRequest);
+router.put('/accept-request/:id', auth_1.authenticate, Follow_controller_1.FollowController.acceptRequest);
+router.delete('/reject-request/:id', auth_1.authenticate, Follow_controller_1.FollowController.rejectRequest);
+router.get('/pending-requests', auth_1.authenticate, Follow_controller_1.FollowController.getAllPendingRequests);
+router.get('/followerslist/:userId', auth_1.authenticate, Follow_controller_1.FollowController.getFollowersListByUserId);
+router.get('/followinglist/:userId', auth_1.authenticate, Follow_controller_1.FollowController.getFollowingListByUserId);
+router.get('/pending-requests/count', auth_1.authenticate, Follow_controller_1.FollowController.getAllPendingRequestsCount);
+router.get('/followers/count/:userId', auth_1.authenticate, Follow_controller_1.FollowController.getAllFollowersCount);
+router.get('/followers', auth_1.authenticate, Follow_controller_1.FollowController.getFollowersList);
+router.get('/following', auth_1.authenticate, Follow_controller_1.FollowController.getFollowingList);
+router.delete('/request/:id', auth_1.authenticate, Follow_controller_1.FollowController.deleteFollowRequest);
+exports.followRoutes = router;

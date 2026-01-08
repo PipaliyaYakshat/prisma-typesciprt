@@ -1,0 +1,468 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                    String                @id @default(auto()) @map("_id") @db.ObjectId
+  fullName              String
+  email                 String                @unique
+  password              String?
+  profileImage          String                @default("")
+  coverImage            String                @default("")
+  address               String?               @default("")
+  phoneNumber           String?               @default("")
+  bio                   String?               @default("")
+  professionSelectRole  String?               @default("")
+  studentSelectLevel    String?               @default("")
+  expirationOtp         DateTime?
+  otp                   Int?
+  isOtpVerified         Boolean               @default(false)
+  isViewed              Boolean               @default(false)
+  isBlocked             Boolean               @default(false)
+  isDeleted             Boolean               @default(false)
+  isCompleteProfile     Boolean               @default(false)
+  role                  UserRole              @default(USER)
+  status                UserStatus            @default(ACTIVE)
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  fcmToken              String?               @default("")
+  isPayment             Boolean               @default(false)
+  customerId            String?
+  subscriptionPlanId    String?               @db.ObjectId
+  stripeSubscriptionId  String?               @default("")
+  isApproved            Boolean               @default(false)
+  organization          Organization?
+  resume                Resume?
+  portfolio             Portfolio[]
+  person                Person?
+  levels                Level[]               @relation("UserLevels")
+  sentRequests          StudentRequest[]      @relation("StudentUser")
+  receivedRequests      StudentRequest[]      @relation("SchoolUser")
+  posts                 Post[]                @relation("UserPosts")
+  likes                 Like[]                @relation("UserLikes")
+  comments              Comment[]             @relation("UserComments")
+  followers             Follower[]            @relation("FollowedUsers")
+  following             Follower[]            @relation("FollowingUsers")
+  professionalReqs      ProfessionalRequest[] @relation("professional")
+  organizationReqs      ProfessionalRequest[] @relation("organization")
+  jobApplications       JobApplication[]      @relation("candidate")
+  reports               ReportPost[]          @relation("UserReports")
+  gallery               Gallery[]             @relation("UserGalleries")
+  reportsMade           ReportUser[]          @relation("ReportsMade")
+  reportsReceived       ReportUser[]          @relation("ReportsReceived")
+  risingStarsAsStudent  RisingStar[]          @relation("StudentRisingStar")
+  risingStarsAsSchool   RisingStar[]          @relation("SchoolRisingStar")
+  chatsSent             Chat[]                @relation("ChatSender")
+  chatsReceived         Chat[]                @relation("ChatReceiver")
+  roomsSent             Room[]                @relation("RoomSender")
+  roomsReceived         Room[]                @relation("RoomReceiver")
+  notificationsSent     Notification[]        @relation("NotificationSender")
+  notificationsReceived Notification[]        @relation("NotificationReceiver")
+  userSubscriptions     UserSubscription[]
+
+  @@index([role])
+  @@index([status])
+  @@index([isDeleted])
+  @@map("user")
+}
+
+model Organization {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String   @unique @db.ObjectId
+  user        User     @relation(fields: [userId], references: [id])
+  description String   @default("")
+  location    String   @default("")
+  website     String   @default("")
+  phoneNumber String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  person      Person[]
+
+  @@map("organization")
+}
+
+model Person {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  organizationId String?       @db.ObjectId
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  userId         String        @unique @db.ObjectId
+  user           User          @relation(fields: [userId], references: [id])
+  level          String        @default("")
+  progress       Progress      @default(ENROLLED)
+  workPlace      String        @default("")
+  studyAt        String        @default("")
+  liveIn         String        @default("")
+  bio            String        @default("")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([organizationId])
+  @@index([progress])
+  @@map("person")
+}
+
+model Level {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  title       String   @unique
+  createdById String   @db.ObjectId
+  createdBy   User     @relation("UserLevels", fields: [createdById], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([createdById])
+  @@map("level")
+}
+
+model Resume {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  pdf       String
+  userId    String   @unique @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("resume")
+}
+
+model Portfolio {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  image     String
+  title     String
+  category  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([category])
+  @@map("portfolio")
+}
+
+model StudentRequest {
+  id        String               @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String               @db.ObjectId
+  schoolId  String               @db.ObjectId
+  student   User                 @relation("StudentUser", fields: [studentId], references: [id])
+  school    User                 @relation("SchoolUser", fields: [schoolId], references: [id])
+  level     String               @default("")
+  status    StudentRequestStatus @default(PENDING)
+  progress  Progress             @default(ENROLLED)
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+
+  @@unique([studentId, schoolId])
+  @@index([studentId])
+  @@index([schoolId])
+  @@index([status])
+  @@map("studentRequest")
+}
+
+model Post {
+  id           String           @id @default(auto()) @map("_id") @db.ObjectId
+  text         String           @default("")
+  position     String           @default("")
+  isBlocked    Boolean          @default(false)
+  isDeleted    Boolean          @default(false)
+  videos       Json
+  photos       Json
+  category     PostCategory     @default(NORMAL)
+  likeCount    Int?             @default(0)
+  viewCount    Int              @default(0)
+  userId       String           @db.ObjectId
+  user         User             @relation("UserPosts", fields: [userId], references: [id])
+  likes        Like[]           @relation("PostLikes")
+  comments     Comment[]        @relation("PostComments")
+  reports      ReportPost[]     @relation("PostReports")
+  applications JobApplication[] @relation("post")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([userId])
+  @@map("posts")
+}
+
+model Like {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation("UserLikes", fields: [userId], references: [id])
+  postId    String   @db.ObjectId
+  post      Post     @relation("PostLikes", fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([userId])
+  @@index([postId])
+  @@map("likes")
+}
+
+model Follower {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  followerId  String        @db.ObjectId
+  follower    User          @relation("FollowingUsers", fields: [followerId], references: [id])
+  followingId String        @db.ObjectId
+  following   User          @relation("FollowedUsers", fields: [followingId], references: [id])
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([followerId, followingId])
+  @@map("followers")
+}
+
+model ProfessionalRequest {
+  id             String                    @id @default(auto()) @map("_id") @db.ObjectId
+  professionalId String                    @db.ObjectId
+  professional   User                      @relation("professional", fields: [professionalId], references: [id])
+  organizationId String                    @db.ObjectId
+  organization   User                      @relation("organization", fields: [organizationId], references: [id])
+  status         ProfessionalRequestStatus @default(PENDING)
+  createdAt      DateTime                  @default(now())
+  updatedAt      DateTime                  @updatedAt
+
+  @@unique([professionalId, organizationId])
+  @@map("professionalRequest")
+}
+
+model Comment {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  text      String
+  userId    String   @db.ObjectId
+  user      User     @relation("UserComments", fields: [userId], references: [id])
+  postId    String   @db.ObjectId
+  post      Post     @relation("PostComments", fields: [postId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("comments")
+}
+
+model JobApplication {
+  id          String @id @default(auto()) @map("_id") @db.ObjectId
+  candidateId String @db.ObjectId
+  candidate   User   @relation("candidate", fields: [candidateId], references: [id])
+  postId      String @db.ObjectId
+  post        Post   @relation("post", fields: [postId], references: [id])
+
+  fullName          String
+  email             String
+  phoneNumber       String
+  collegeName       String
+  yearsOfExperience String?
+  expectedSalary    String
+  location          String
+  resume            String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([candidateId, postId])
+  @@map("application")
+}
+
+model ReportPost {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  postId    String   @db.ObjectId
+  post      Post     @relation("PostReports", fields: [postId], references: [id])
+  userId    String   @db.ObjectId
+  user      User     @relation("UserReports", fields: [userId], references: [id])
+  reason    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("reportPost")
+}
+
+model Gallery {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  image     String
+  userId    String   @db.ObjectId
+  user      User     @relation("UserGalleries", fields: [userId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("gallery")
+}
+
+model ReportUser {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  reporterId String   @db.ObjectId
+  reporter   User     @relation("ReportsMade", fields: [reporterId], references: [id])
+  reportedId String   @db.ObjectId
+  reported   User     @relation("ReportsReceived", fields: [reportedId], references: [id])
+  reason     String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@map("reportUser")
+}
+
+model RisingStar {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  studentId String   @db.ObjectId
+  student   User     @relation("StudentRisingStar", fields: [studentId], references: [id])
+  schoolId  String   @db.ObjectId
+  school    User     @relation("SchoolRisingStar", fields: [schoolId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("risingStar")
+}
+
+model Chat {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  senderId   String   @db.ObjectId
+  receiverId String   @db.ObjectId
+  message    String
+  roomId     String?  @db.ObjectId
+  images     String[] @default([])
+  isRead     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  sender   User  @relation("ChatSender", fields: [senderId], references: [id])
+  receiver User  @relation("ChatReceiver", fields: [receiverId], references: [id])
+  room     Room? @relation(fields: [roomId], references: [id])
+
+  @@index([roomId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("chats")
+}
+
+model Room {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  senderId   String   @db.ObjectId
+  receiverId String   @db.ObjectId
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  sender   User   @relation("RoomSender", fields: [senderId], references: [id])
+  receiver User   @relation("RoomReceiver", fields: [receiverId], references: [id])
+  chat     Chat[]
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("rooms")
+}
+
+model Notification {
+  id         String           @id @default(auto()) @map("_id") @db.ObjectId
+  receiverId String           @db.ObjectId
+  senderId   String           @db.ObjectId
+  title      String
+  body       String
+  type       NotificationType @default(NORMAL)
+  isRead     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+
+  receiver User @relation("NotificationReceiver", fields: [receiverId], references: [id])
+  sender   User @relation("NotificationSender", fields: [senderId], references: [id])
+
+  @@index([receiverId])
+  @@index([senderId])
+  @@map("notifications")
+}
+
+model SubscriptionPlan {
+  id               String             @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  category         UserRole
+  interval         String
+  intervalCount    Int
+  feature          Json
+  price            Float
+  stripePriceId    String
+  trialDays        Int
+  studentLimit     Int?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  userSubscription UserSubscription[]
+
+  @@map("subscriptionPlan")
+}
+
+model UserSubscription {
+  id                   String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId               String           @db.ObjectId
+  user                 User             @relation(fields: [userId], references: [id])
+  stripeSubscriptionId String           @default("")
+  subscriptionPlanId   String           @db.ObjectId
+  amount               Float            @default(0)
+  status               String           @default("active")
+  subscriptionPlan     SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id])
+  invoiceId            String?          @default("")
+  invoiceUrl           String?          @default("")
+  startDate            DateTime         @default(now())
+  endDate              DateTime
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@map("userSubscription")
+}
+
+enum UserRole {
+  ADMIN
+  SUPER_ADMIN
+  GUEST
+  SCHOOL
+  SHOP
+  STUDENT
+  PROFESSIONAL
+  USER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum Progress {
+  PROFESSIONAL
+  LICENSED
+  ENROLLED
+}
+
+enum StudentRequestStatus {
+  PENDING
+  APPROVED
+  DENIED
+}
+
+enum PostCategory {
+  NORMAL
+  HIRE
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum ProfessionalRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum NotificationType {
+  POST
+  COMMENT
+  LIKE
+  CHAT
+  FOLLOW
+  APPLICATION
+  REPORT_POST
+  REPORT_USER
+  RISING_STAR
+  LICENSED
+  NORMAL
+}

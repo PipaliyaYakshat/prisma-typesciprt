@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.studentRequestRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const auth_1 = require("../../middlewares/auth");
+const validateRequest_1 = __importDefault(require("../../middlewares/validateRequest"));
+const StudentRequest_controller_1 = require("./StudentRequest.controller");
+const StudentRequest_validation_1 = require("./StudentRequest.validation");
+const router = express_1.default.Router();
+router.post('/', auth_1.authenticate, (0, validateRequest_1.default)(StudentRequest_validation_1.StudentRequestValidation.createSchema), StudentRequest_controller_1.StudentRequestController.createStudentRequest);
+router.get('/', auth_1.authenticate, StudentRequest_controller_1.StudentRequestController.getStudentRequestList);
+router.get('/my-requests', auth_1.authenticate, StudentRequest_controller_1.StudentRequestController.getMyStudentRequests);
+router.get('/:id', auth_1.authenticate, StudentRequest_controller_1.StudentRequestController.getStudentRequestById);
+router.patch('/:id', auth_1.authenticate, (0, validateRequest_1.default)(StudentRequest_validation_1.StudentRequestValidation.updateSchema), StudentRequest_controller_1.StudentRequestController.updateStudentRequest);
+router.patch('/status/:id', auth_1.authenticate, (0, validateRequest_1.default)(StudentRequest_validation_1.StudentRequestValidation.updateStatusSchema), StudentRequest_controller_1.StudentRequestController.updateStudentRequestStatus);
+router.delete('/:id', auth_1.authenticate, StudentRequest_controller_1.StudentRequestController.deleteStudentRequest);
+exports.studentRequestRoutes = router;
